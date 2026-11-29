@@ -153,6 +153,29 @@ with `database "x3race_tpl_…_building" does not exist`; with the lock consulte
 both runs are green (fixture `internal/testdb/testdata/race/`, `build.yaml` +
 `sweep.yaml`).
 
+**A sweep inside another run's copy keeps the lock too.** `runEnv` points the
+admin variable at the copy (`ADMIN_DSN: x3:dsn`), so an x3 started by
+`x3 testdb run -- x3 case` used to take the template lock *inside that copy*.
+A Postgres advisory lock belongs to one database: a lock taken in the copy never
+sees the builder's lock in the admin database, and the inner sweep dropped
+another git checkout's `<name>_building` as idle. The builder then said
+`the template ..._building under construction was removed by another run`.
+Now `x3 testdb run` hands the real admin DSN to its command in
+`X3_TESTDB_ADMIN`, and an x3 whose admin variable names one of its own copies
+uses that DSN instead. The sweep also reads the server-wide `pg_locks` table
+before it drops a template, so a builder connected to a different database
+(two shells whose admin variables point at two databases) is seen as well.
+Measured on the pilot: six checkouts ran `x3 testdb run -- x3 case` at once and
+the builders lost their `_building` template; in a sandbox the nested sweep
+dropped it with the previous binary (`pruned template x3exp_tpl_…_building`)
+and left it with this one (`is in use, left standing`), and a sweep whose admin
+DSN named another database did the same, red then green.
+
+```
+x3 gate -only "testdb nested sweep template race control experiment"   # needs X3_PG_ADMIN
+# fixture internal/testdb/testdata/race/nested.yaml + nested-sweep.yaml
+```
+
 **A red born of the environment says so.** When the admin DSN variable is empty,
 the server cannot be reached (the admin connection is pinged when it opens), or
 the template under construction was removed by another run, the error starts
@@ -351,4 +374,4 @@ stripped out of every error message before it is printed. The DSN of the
 subcommand — but under `run` it is never printed, only passed through the
 environment.
 
-<!-- x3-dist version=v0.388.0 capabilities=0e20b5613ce4c8c3986b7359f0f251003201957dffdee335ca335b095d8538e0 template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
+<!-- x3-dist version=v0.389.1 capabilities=f4e4b06c4272565fa82120a55dcd8dae10797df9616c86d31f35a7e2d00d9302 template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->

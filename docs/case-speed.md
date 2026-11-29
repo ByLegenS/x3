@@ -494,7 +494,9 @@ spelled the builtin now mean the new one. Bodies the example ran in that
 directory, load-time ones included, allow the recall unchanged: an unchanged body
 sees a new declaration only through a changed body it calls, a shape it reaches,
 a shadowed builtin, an interface or a changed embedded file. They hold it back
-only if a non-Go file changed and one of them names the variable embedding it,
+only if a non-Go file changed and one of them names the variable embedding **that
+file** (each embedding variable keeps its own digest: a changed `.js` does not
+hold back an example that only named the variable embedding the fonts),
 or a declaration there changed shape and the directory imports `reflect` (a
 reflecting body reads a type without naming it). A declaration whose **shape** changed (a struct
 gains a field, a signature or a variable's initializer changes) holds the example
@@ -504,10 +506,21 @@ follows names through type, variable and constant declarations (field types,
 embeddings, aliases, initializers) and never into a function that did not run. A
 field added to a struct the example never reaches cannot change its result; a
 positional literal names the struct, so its example runs and does not build.
-Anything else stays on the static rule: a removed declaration, a new constant,
-`init` or variable whose initializer runs code while the binary loads, a new
-method named by an interface, a changed package head, an exported embedded file,
-a missing frame record, or a shape change that comes together with any of those.
+A **removed** declaration is weighed by the same classes as a new one: a removed
+function without a receiver, a variable whose initializer runs no code, or a type
+(none named like a builtin) was only ever seen by its name, so a body that spelled
+it either no longer builds (the witness catches it) or changed itself (it reruns
+as a changed body); a removed method holds back only if its name is an interface
+method or a standard-library method checked at run time, since a type assertion
+answers differently without any body naming it. Measured on the pilot: removing one
+unexported function from a core package reran 1810 of 1811 examples of an
+importing package (`static rule: a declaration was removed`) although none
+reached it.
+Anything else stays on the static rule: a removed constant, `init` or loading
+variable, a new constant, `init` or variable whose initializer runs code while
+the binary loads, a new or removed method named by an interface, a changed package
+head, an exported embedded file, a missing frame record, or a shape change that
+comes together with any of those.
 
 **A file's imports bind only that file; the package head is the closure.** An
 import is file-scoped, so a file's import lines enter no other declaration: each
@@ -769,6 +782,28 @@ A gate trial that could not run at all (its tool cannot be started: exit
 red for this run only: the line says `environment error, not cached` and the
 next run measures the step again. A red the trial itself decided stays cached.
 
+A red whose output says the Go build cache lost an entry while the run used it
+(a line naming a `go-build` path with `cannot find the file specified`,
+`cannot find the path specified` or `no such file or directory`) is the same kind
+of red: something deleted the file, the code is not at fault. The go command
+itself never does this to a live entry: its trim keeps every entry used in the
+last five days and refreshes an entry's time at most once an hour, so concurrent
+go commands share one cache safely. Measured on the pilot: the deleter was a
+size trimmer outside x3 that removed cache files untouched for 30 minutes,
+shorter than that one-hour refresh, while six checkouts were building; x3 itself
+neither cleans nor trims the Go build cache. The trial line says `environment error, not cached`, and `x3 case` writes
+such a `does_not_build` with the `this run cannot measure` mark so the step
+holding it is not cached either. Measured on the pilot: two concurrent runs lost
+cache files, 1414 examples fell as `could not import ... (open ...\go-build\...:
+The system cannot find the file specified.)`, and the next run returned that red
+from the record with `cached: nothing this step reads has changed`.
+
+```
+inline examples (case)   exit=1 (want 0) - environment error, not cached
+	a.go:3 (F): does_not_build
+		this run cannot measure: the Go build cache lost an entry during the run (go's own trim keeps an entry used in the last five days, so something outside the go command deleted it: a cache clean or a size trimmer) - run it again: could not import ...
+```
+
 The same holds for a red whose output carries an operating system's
 *out of resources* sentence: Windows' `lacked sufficient buffer space` and
 `only one usage of each socket address`, POSIX's `no buffer space available`,
@@ -850,4 +885,4 @@ is already green and nothing else. Measured on this engine's own tree, where 9 o
 12 packages carry `testdata`: 11.1 s one at a time, **3.0 s** beside each other,
 and the cache changes nothing it is allowed to change.
 
-<!-- x3-dist version=v0.388.0 capabilities=0e20b5613ce4c8c3986b7359f0f251003201957dffdee335ca335b095d8538e0 template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
+<!-- x3-dist version=v0.389.1 capabilities=f4e4b06c4272565fa82120a55dcd8dae10797df9616c86d31f35a7e2d00d9302 template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
