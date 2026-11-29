@@ -112,4 +112,4 @@ Red when a name is held **or** when a record could not be weighed, green when
 neither. The summary counts the criteria it read, so a green answer from a list
 carrying **no** criteria can be told apart from a green that measured something.
 
-<!-- x3-dist version=v0.389.1 capabilities=f4e4b06c4272565fa82120a55dcd8dae10797df9616c86d31f35a7e2d00d9302 template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
+<!-- x3-dist version=v0.390.0 capabilities=5535232a45749e567cade0072bf721aed97ce6d4b1de1102439b772ca1f4c4a3 template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->

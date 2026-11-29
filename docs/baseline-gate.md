@@ -340,7 +340,7 @@ identified by **what it is, where it is, and what it says**:
 | `secrets` | the rule, the file, the pattern and the **masked** sample |
 | `arch` | the code, the file, and the rule, subject and object; a **package-level** finding (`transitive`, `mustImport`) is keyed on the package directory instead of a file |
 | `lang` | the code, the file, and the token with the place it sits in; the **package name** is keyed on the package directory instead of a file |
-| `syntax` | the code, the file and the name of the check |
+| `syntax` | the code, the file and the name of the check; the record keeps **how many** findings that triple has (`measure`) |
 | `guard` | the guard's name, the kind of red, and the **expectation** |
 
 ```json
@@ -403,6 +403,35 @@ opposite case: it **is** in the identity, so quietly rewriting one does not
 inherit the frozen record - the old debt dies loudly and somebody reads it
 again.
 
+### A syntax record counts what it holds
+
+One record per code, file and check meant the record held *every* finding of
+that check in that file. A file with one baselined bare `<select>` took a
+second one, and a stylesheet with one raw colour took a second rule with
+another: same identity, gate green (measured in a pilot, 2026-11-29). The record
+now keeps the run's count as its `measure`, the way `comments` keeps a block's
+length:
+
+```yaml
+  - id: 9abe259247a0
+    rule: forbidden_pattern
+    path: a.html
+    note: bare
+    measure: 2
+```
+
+| The run counts, for that record | Result |
+|---|---|
+| the same | held, green |
+| more | **red** - every finding of the triple is shown (the count cannot tell which one is new), each saying `the baseline holds 2 of "bare" in this file and this run counts 3` |
+| fewer | held, and the run says `-- baseline: 1 held record(s) count fewer findings than they keep`; `-update-baseline` writes the smaller count (`SHRANK`) |
+
+A record written before counts were kept is still held; the run says how many
+such records it saw, and the first `-update-baseline` writes today's count once
+(`MEASURED`) - from there a larger count is growth, refused like any other.
+Examples on `held` in `internal/syntax/syntax.go` (more, same, fewer and an
+uncounted record; with the count switched off the first and third go red).
+
 ### The direction is the whole point
 
 | Measured against the baseline | Result |
@@ -464,4 +493,4 @@ exit `2`; see [A baseline two branches write](baseline-parallel.md#a-baseline-tw
 - **Dead markers** — `dead_exemption`, `dead_exclusion`, an uninstalled parser.
   They belong to the gate's own health, not to the source.
 
-<!-- x3-dist version=v0.389.1 capabilities=f4e4b06c4272565fa82120a55dcd8dae10797df9616c86d31f35a7e2d00d9302 template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
+<!-- x3-dist version=v0.390.0 capabilities=5535232a45749e567cade0072bf721aed97ce6d4b1de1102439b772ca1f4c4a3 template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
