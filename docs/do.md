@@ -454,6 +454,66 @@ the `-out` file and from there into a log. Experiment `task report secret
 control experiment` weighs the screen, the `-dry` note and the written report;
 the binary before the change printed the fake value in all three.
 
+### Many hosts, one after the other
+
+**What it catches:** a deployment to several machines that could only be written
+once per machine, a secret that reached a remote file through the command line,
+and a temporary opening whose closing was left to memory. Measured in a pilot
+(2026-12-01): two name servers were set up by hand with one-off ssh commands,
+because a task knew one host.
+
+| Field | Where | What it does |
+|---|---|---|
+| `over: [a, b]` | task | runs **all** steps on `a`, then on `b`; `on: '{host}'` names the current one. A red host stops the run, and the next is reported `not reached` |
+| `vars:` | host | the host's own values, opened as `{name}` under `over`. Every host of `over` carries the same names, or the settings do not load |
+| `feed:` | `run` step | text sent to the command's **stdin**, `{name}` opened. It reaches neither the command line nor the host log, and a dry run says only `< feed, N line(s), not shown` |
+| `pick:` | `run` step with `into` | the first capture group of the first matching output line; no match is red |
+| `always: true` | step | runs after the task stopped (red or `done`) and does not change why it stopped |
+
+```yaml
+do:
+  hosts:
+    ns-1: {ssh: ns-1, vars: {hour: '03'}}
+    ns-2: {ssh: ns-2, vars: {hour: '05'}}
+    control: {ssh: deploy@192.0.2.10}
+  tasks:
+    - name: ns-deploy
+      over: [ns-1, ns-2]
+      steps:
+        - say: secret
+          on: control
+          write: true
+          run: admin issue-secret {host}
+          pick: '^SECRET=(\S+)$'
+          into: ns_secret          # a secret name: the answer is not printed
+        - say: env file
+          on: '{host}'
+          write: true
+          feed: "NAME={host}\nSECRET={ns_secret}\n"
+          run: umask 027 && cat > /etc/ns/env.new && chgrp ns /etc/ns/env.new && mv /etc/ns/env.new /etc/ns/env
+        - say: open the admin port to me
+          on: '{host}'
+          write: true
+          run: ufw allow from {me} to any port 8053 proto tcp
+        # ... the work ...
+        - say: close it, whatever happened
+          always: true
+          on: '{host}'
+          write: true
+          run: ufw delete allow from {me} to any port 8053 proto tcp
+```
+
+Each host starts from the values given on the command line plus its own `vars`:
+a value read on `ns-1` is not there on `ns-2`, so a skipped step can never reuse
+the first host's secret. An answer read `into` a secret-looking name is not
+printed at all, because darkening works by recognising the value and the value
+is assigned after the lines are printed. A check after the deployment is an
+ordinary local `run` with `says:` (`nslookup -class=chaos -type=txt id.server
+{address}` says the server's name). Experiment `task fleet control experiment`
+(eight arms): with the per-host stop, the vars, the always run, the secret
+quiet, the empty-pick red and the feed note switched off in turn, six arms go
+red; the two left need fields the engine before this change refused to load.
+
 ### A task list that lives on disk
 
 **What it catches:** a new directory that the build, send, unit and health
@@ -548,4 +608,4 @@ list, an empty list, an empty `each`, a broken token, and a region verb. With
 the opening capped at two directories the five planted-third arms go red; with
 the empty-match refusal removed the empty-list arm exits 0 and goes red.
 
-<!-- x3-dist version=v0.390.0 capabilities=5535232a45749e567cade0072bf721aed97ce6d4b1de1102439b772ca1f4c4a3 template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
+<!-- x3-dist version=v0.391.0 capabilities=f9bd2f837231445fa1865e895f944029bfc23bbc3e02fe1d2620165dbe0c7d70 template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
