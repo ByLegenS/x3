@@ -38,4 +38,4 @@ is the quiet way a gate goes blind, so `dead_policy` is **always** a block: a
 project that could soften the audit of its own softening would have written a
 permanent exemption in two lines.
 
-<!-- x3-dist version=v0.391.0 capabilities=f9bd2f837231445fa1865e895f944029bfc23bbc3e02fe1d2620165dbe0c7d70 template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
+<!-- x3-dist version=v0.392.0 capabilities=daa035b76336ad43854ffbe4daf6071e6d590adbc9b6f6c80aab507a835f1ace template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->

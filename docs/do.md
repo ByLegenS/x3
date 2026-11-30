@@ -466,7 +466,7 @@ because a task knew one host.
 |---|---|---|
 | `over: [a, b]` | task | runs **all** steps on `a`, then on `b`; `on: '{host}'` names the current one. A red host stops the run, and the next is reported `not reached` |
 | `vars:` | host | the host's own values, opened as `{name}` under `over`. Every host of `over` carries the same names, or the settings do not load |
-| `feed:` | `run` step | text sent to the command's **stdin**, `{name}` opened. It reaches neither the command line nor the host log, and a dry run says only `< feed, N line(s), not shown` |
+| `feed:` | `run` step | text sent to the command's **stdin**, `{name}` opened. It reaches neither the command line nor the host log, and a dry run says only `< feed, N line(s), not shown`. On a host every line is weighed against the destructive list: `bash -s` and `psql` read it as commands |
 | `pick:` | `run` step with `into` | the first capture group of the first matching output line; no match is red |
 | `always: true` | step | runs after the task stopped (red or `done`) and does not change why it stopped |
 
@@ -510,9 +510,10 @@ printed at all, because darkening works by recognising the value and the value
 is assigned after the lines are printed. A check after the deployment is an
 ordinary local `run` with `says:` (`nslookup -class=chaos -type=txt id.server
 {address}` says the server's name). Experiment `task fleet control experiment`
-(eight arms): with the per-host stop, the vars, the always run, the secret
-quiet, the empty-pick red and the feed note switched off in turn, six arms go
-red; the two left need fields the engine before this change refused to load.
+(nine arms): with the per-host stop, the vars, the always run, the secret
+quiet, the empty-pick red, the feed note and the feed weighing switched off in
+turn, seven arms go red; the two left need fields the engine before this change
+refused to load.
 
 ### A task list that lives on disk
 
@@ -608,4 +609,4 @@ list, an empty list, an empty `each`, a broken token, and a region verb. With
 the opening capped at two directories the five planted-third arms go red; with
 the empty-match refusal removed the empty-list arm exits 0 and goes red.
 
-<!-- x3-dist version=v0.391.0 capabilities=f9bd2f837231445fa1865e895f944029bfc23bbc3e02fe1d2620165dbe0c7d70 template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
+<!-- x3-dist version=v0.392.0 capabilities=daa035b76336ad43854ffbe4daf6071e6d590adbc9b6f6c80aab507a835f1ace template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
