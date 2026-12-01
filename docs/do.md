@@ -70,6 +70,7 @@ A step carries exactly one verb, and the verbs are:
 | `fail` | stops, and says why |
 | `show` | prints a **section of a document**: `from`/`until` are patterns, `max` a ceiling (40 by default). A `from` that matches nothing is **red** — a section that was renamed would otherwise print as an empty one, and an empty urgent-work list reads as "nothing is urgent" |
 | `block` | a group of steps in **one** ssh session on `on:` — each inner step still named, weighed and classified on its own |
+| `print` | is the binary a host runs **the same** as this tree's, stamp aside? Writes `same` or `changed` into `into:` (see *Shipping only what changed*) |
 
 `show` exists because the thing a session or a deployment has to read at its
 start is usually **already written** in a document — the urgent list, the
@@ -609,4 +610,86 @@ list, an empty list, an empty `each`, a broken token, and a region verb. With
 the opening capped at two directories the five planted-third arms go red; with
 the empty-match refusal removed the empty-list arm exits 0 and goes red.
 
-<!-- x3-dist version=v0.393.0 capabilities=986bfe3219b59b08426acdba6587e53c63ef53f6aa714991703cf7b632e5ed47 template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
+### Shipping only what changed: `print`, `live`, `measure`, `in`
+
+**What it catches:** a deployment that replaces and restarts **every** binary,
+the ones whose code did not change too, because every build carries a version
+and commit stamp and two stamped builds are never the same bytes. Measured in a
+pilot (2026-12-01): nineteen binaries replaced and restarted on each deployment;
+a restart cuts the telephone call and the message stream that were running
+through an unchanged process. The user's question: "why is something that did
+not change updated?"
+
+| Field | Where | What it does |
+|---|---|---|
+| `print: [files]` | step (verb) | the **print** of a binary: the sha256 of the listed local files. One file: its own sha256 (checkable with `sha256sum`); several: the sha256 of their sums, line by line. List the **unstamped** build of the binary, plus anything whose change must restart it (its service unit) |
+| `live: <path>` | with `print` | the file the host runs **today**; its ledger is `<live>.x3print` beside it |
+| `print` + `send` | `send` step | after the copy, appends `<sha256 of the sent file> <print>` to the ledger |
+| `measure: true` | local `run` | runs in a **dry run** too: the step whose output a dry run decides on (the unstamped build) |
+| `a in b` / `a !in b` | condition | every comma item of `a` is (is not) among those of `b`; an empty `a` is in nothing |
+
+The `print` verb asks the host `sha256sum <live>` and reads the ledger, then
+says `same` (the running file is recorded with this print), or `changed` with
+the reason: nothing runs there yet, the running file was never recorded (the
+first shipment with prints, or a file changed by hand), or the recorded print
+differs. **Unknown is `changed`**: a wrong "changed" costs one restart, a wrong
+"same" leaves old code running. The ledger is read through the running file's
+own sha256, so a rollback to a previous binary finds that binary's line and a
+hand-copied file finds none — no "same" is ever taken from a file name. The
+remote command is a reading and still goes through the classifier; `print`
+runs in a dry run, which is how `-dry` can list what would change.
+
+```yaml
+- say: unstamped builds
+  measure: true
+  run: [go, build, -trimpath, -buildvcs=false, -ldflags, '-s -w', -o, dist/print/web, ./cmd/web]
+- say: web — same as production?
+  on: production
+  print: [dist/print/web, deploy/web.service]
+  live: /opt/app/bin/web
+  into: state_web
+- say: only what was asked for
+  when: 'web !in {only}'            # an unassigned {only} holds nothing: no selection, no hold
+  set: {state_web: held}
+- say: build web
+  when: '{state_web} == changed'
+  run: [go, build, -trimpath, -ldflags, '-s -w -X main.version={version}', -o, dist/web, ./cmd/web]
+- say: send web
+  when: '{state_web} == changed'
+  on: production
+  send: dist/web
+  to: /opt/app/bin/web.new
+  print: [dist/print/web, deploy/web.service]
+  live: /opt/app/bin/web
+- say: swap and restart only what changed
+  on: production
+  write: true
+  run: cd /opt/app/bin && if [ {state_web} = changed ]; then mv -f web.new web && systemctl restart web; fi
+```
+
+`-dry` on that task prints `web — same as production? - same: print 1a2b3c4d5e6f`
+or `changed: print 9f8e7d6c5b4a -> 1a2b3c4d5e6f`, and every later step says
+whether it would run. `says: same` on a `print` step turns a changed binary red,
+which is how a "nothing in production is behind" check is written.
+
+**Why the unstamped build and not the stamped binary.** A stamp is the point of a
+stamped build, so the bytes of two of them always differ; masking the stamp in
+place is fragile (`-X` values move the layout, `-trimpath` drops `-ldflags` from
+the build info). The unstamped build (`-buildvcs=false`, no `-X`) of the same
+source is the same bytes every time: measured in the pilot, thirteen service
+binaries built twice gave thirteen identical sums; a one-line change in one
+application package changed exactly the two binaries that link it (the
+application's own carrier and the panel) and left the other two measured the same.
+
+**What it does not do.** A change that is in neither the binary nor a listed
+file (an environment file read at start) is not in the print; list such a file
+in `print` if its change must restart the service. The swap and the restart stay
+the task's own steps — the engine says what changed, the task says what a change
+means.
+
+Measured by inline examples on `fingerprint`, `verdict`, `Ledger`, `check`,
+`holds` and `weigh` in `internal/task`. Control arms: the "same" branch of
+`verdict` answered `changed` (2 examples red) and `in` answered as `!in` (5 red:
+four on `weigh`, one on `holds`); both green again with the code back.
+
+<!-- x3-dist version=v0.394.0 capabilities=6d3e062653c1e99267e9fd8f8a619f361c58117026d070ec16447b11d4f07f65 template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->

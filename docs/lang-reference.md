@@ -2,7 +2,7 @@
 
 [The reference index](../REFERENCE.md) - [the pages](INDEX.md) - [what x3 is](../README.md)
 
-**Current version: `v0.393.0`**
+**Current version: `v0.394.0`**
 
 ## language settings
 
@@ -19,4 +19,4 @@
 | `tags` | struct tag keys whose **name** is read (`json:"name"`); accepted only with `strings: "any"` |
 | `excluded` | path pattern → reason: files of a reader's language that no reader is meant to read. An entry with no reason stops the run; a pattern that spares no unread file is `empty_scope` |
 
-<!-- x3-dist version=v0.393.0 capabilities=986bfe3219b59b08426acdba6587e53c63ef53f6aa714991703cf7b632e5ed47 template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
+<!-- x3-dist version=v0.394.0 capabilities=6d3e062653c1e99267e9fd8f8a619f361c58117026d070ec16447b11d4f07f65 template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
