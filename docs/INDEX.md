@@ -5,7 +5,7 @@ example, the settings it reads - all generated with the binaries, in one run.
 
 [What x3 is](../README.md) - [the lookup tables](../REFERENCE.md)
 
-**Current version: `v0.392.0`**
+**Current version: `v0.393.0`**
 
 | Page | What it covers |
 |---|---|
@@ -90,6 +90,7 @@ example, the settings it reads - all generated with the binaries, in one run.
 | [A trial that asks and then chooses](guard-branch.md) | the condition a step runs behind, and the value one step hands to the step after it |
 | [The reds a live gate starts with](guard-baseline.md) | freezing the checks a running system fails today, so that a new failure is the only one that speaks |
 | [Two schemas, one question](guard-rows.md) | the row set a query answers with, weighed against the row set a second connection answers the same question with, and the difference named row by row |
+| [Every item in the source, proven after it changed](guard-proof.md) | each item a pattern finds in the source held to a proof row a query returns, newer than the item's last change in git |
 | [The setting on paper against the setting in force](effective.md) | a recorded value compared with the value the running system actually uses |
 | [How much of this engine actually runs](adoption.md) | the project measured against the engine's own command table |
 | [How the engine is called](adoption-invoke.md) | the spelling a project calls the engine by, the prose and the printed lines that are not calls, and where the line between them is drawn |
@@ -134,4 +135,4 @@ example, the settings it reads - all generated with the binaries, in one run.
 | [A scope an agent cannot leave](hook-scope.md) | an agent hook that refuses every read and write outside the paths a scope file allows |
 | [Control experiments, and the documentation gate](experiments.md) | every capability proven able to go red, and the gate that keeps these pages current |
 
-<!-- x3-dist version=v0.392.0 capabilities=daa035b76336ad43854ffbe4daf6071e6d590adbc9b6f6c80aab507a835f1ace template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
+<!-- x3-dist version=v0.393.0 capabilities=986bfe3219b59b08426acdba6587e53c63ef53f6aa714991703cf7b632e5ed47 template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->

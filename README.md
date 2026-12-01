@@ -20,14 +20,14 @@ The lookup tables — field names, error codes, exit codes — sit beside the gu
 one reference page per family, listed in [REFERENCE.md](REFERENCE.md) and written
 in the same run; every page links to the table it uses.
 
-**Current version: `v0.392.0`**
+**Current version: `v0.393.0`**
 
 ## Download
 
 | File | Platform | Size | SHA256 |
 |---|---|---|---|
-| `x3-windows-amd64.exe` | windows/amd64 | 28.0 MB | `f5ec2816a20d47d29604a12cc2fb598f75b270f3bed1bb9593087a3c27a7a084` |
-| `x3-linux-amd64` | linux/amd64 | 27.3 MB | `4ab9dce9e841b925e51036ffec4f6ed62298dcba328f72e173d830ef1bc90390` |
+| `x3-windows-amd64.exe` | windows/amd64 | 28.0 MB | `85c9641d4769dad6c3c5b9e19917e4b4d9e9cae693a1c95eab4ba6ca761a28b5` |
+| `x3-linux-amd64` | linux/amd64 | 27.3 MB | `427cfd99b4f2cc38b28d23a1229dfbb1ba714da4251d052fd04be25f488fc3e0` |
 
 Both binaries are static (`CGO_ENABLED=0`) and carry no runtime dependency.
 
@@ -228,6 +228,7 @@ markers that split this document, so a page cannot be missing from it.
 | [A trial that asks and then chooses](docs/guard-branch.md) | the condition a step runs behind, and the value one step hands to the step after it |
 | [The reds a live gate starts with](docs/guard-baseline.md) | freezing the checks a running system fails today, so that a new failure is the only one that speaks |
 | [Two schemas, one question](docs/guard-rows.md) | the row set a query answers with, weighed against the row set a second connection answers the same question with, and the difference named row by row |
+| [Every item in the source, proven after it changed](docs/guard-proof.md) | each item a pattern finds in the source held to a proof row a query returns, newer than the item's last change in git |
 | [The setting on paper against the setting in force](docs/effective.md) | a recorded value compared with the value the running system actually uses |
 | [How much of this engine actually runs](docs/adoption.md) | the project measured against the engine's own command table |
 | [How the engine is called](docs/adoption-invoke.md) | the spelling a project calls the engine by, the prose and the printed lines that are not calls, and where the line between them is drawn |
@@ -317,4 +318,4 @@ checks the environment a run is about to happen in, not your code. A green
 
 ---
 
-<!-- x3-dist version=v0.392.0 capabilities=daa035b76336ad43854ffbe4daf6071e6d590adbc9b6f6c80aab507a835f1ace template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
+<!-- x3-dist version=v0.393.0 capabilities=986bfe3219b59b08426acdba6587e53c63ef53f6aa714991703cf7b632e5ed47 template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->

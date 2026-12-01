@@ -2,7 +2,7 @@
 
 [The reference index](../REFERENCE.md) - [the pages](INDEX.md) - [what x3 is](../README.md)
 
-**Current version: `v0.392.0`**
+**Current version: `v0.393.0`**
 
 ## guard exit codes
 
@@ -29,7 +29,7 @@
 | `dsnEnv` | yes | **name** of the variable holding the DSN; the DSN never appears in the file |
 | `query` | yes | its first row, first column is the observed value |
 | `driver` | no | defaults to `pgx`; a name this binary has not registered is a configuration error (exit `2`) |
-| `equals` / `contains` / `notContains` / `sameRowsAs` | one of them | the first three say what the observed value must, or must not, be; the last compares row **sets** against a second connection (§ [Two schemas, one question](docs/guard-rows.md#two-schemas-one-question)) |
+| `equals` / `contains` / `notContains` / `sameRowsAs` / `proves` | one of them | the first three say what the observed value must, or must not, be; `sameRowsAs` compares row **sets** against a second connection (§ [Two schemas, one question](docs/guard-rows.md#two-schemas-one-question)); `proves` holds every item a pattern finds in the source to a proof row newer than the item's last change (§ [Every item in the source, proven after it changed](docs/guard-proof.md#every-item-in-the-source-proven-after-it-changed)) |
 
 ## guard fields for kind http
 
@@ -78,4 +78,4 @@
 | `summary.baselined` | how many reds the baseline held; they are neither passes nor blocks |
 | `startedAt` | present **only** with `-stamp` |
 
-<!-- x3-dist version=v0.392.0 capabilities=daa035b76336ad43854ffbe4daf6071e6d590adbc9b6f6c80aab507a835f1ace template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
+<!-- x3-dist version=v0.393.0 capabilities=986bfe3219b59b08426acdba6587e53c63ef53f6aa714991703cf7b632e5ed47 template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
