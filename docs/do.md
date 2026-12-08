@@ -149,6 +149,17 @@ A `psql` link reads when every `-c` / `-tAc` / `--command` query (quoted) starts
 | `systemctl restart web \|\| true` · `… \|\| systemctl restart web` | writes | writes |
 | `… \|\| : > /tmp/x` · `… \|\| true2` | writes | writes |
 
+**A query plan reads (2026-12-09).** `psql -tAc "EXPLAIN SELECT 1"` was a write, so the plan of a slow query could not be taken on a live host without write permission. An `EXPLAIN` prefix (with `ANALYZE`, `VERBOSE` or a parenthesised option list) is now peeled off and the statement under it is weighed by the same check - with or without `ANALYZE`, since `ANALYZE` runs it. A plain session setting (`SET name = value`, `SET LOCAL name TO value`; not `role` or `session_authorization`) does not turn a reading into a write, and on its own reads nothing. Several `-c` of one call are weighed together: a `-c` holding only a setting or a trailing `\watch N` reads beside a reading. An escaped `\|` outside quotes no longer cuts a chain in two; an unclosed quote still hides no separator. Measured by the `remote classifier control experiment` step (three reading arms, four writing arms) and the examples above `question` and `links`; with the peeling switched off the reading arms go red.
+
+| Command | Before | After |
+|---|---|---|
+| `psql -tAc "EXPLAIN SELECT 1"` | writes | reads |
+| `psql -c "SET max_parallel_workers_per_gather = 0; EXPLAIN (ANALYZE, BUFFERS) SELECT …"` | writes | reads |
+| `psql -c "SELECT …" -c '\watch 5'` | writes | reads |
+| `ps aux \| grep -E a\|b` | writes | reads |
+| `psql -c "EXPLAIN ANALYZE DELETE FROM t"` | destroys | destroys |
+| `psql -c "EXPLAIN ANALYZE WITH x AS (UPDATE …) SELECT …"` · `psql -c "SET role = x; EXPLAIN SELECT 1"` | writes | writes |
+
 ### `-list` — which tasks exist, and which file declares each one
 
 ```
@@ -692,4 +703,4 @@ Measured by inline examples on `fingerprint`, `verdict`, `Ledger`, `check`,
 `verdict` answered `changed` (2 examples red) and `in` answered as `!in` (5 red:
 four on `weigh`, one on `holds`); both green again with the code back.
 
-<!-- x3-dist version=v0.394.0 capabilities=6d3e062653c1e99267e9fd8f8a619f361c58117026d070ec16447b11d4f07f65 template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
+<!-- x3-dist version=v0.395.0 capabilities=758e3aec73a7ea2ae01b20bc14ee5e87fbfbd3ee10401eab2c082bf1673e52dc template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
