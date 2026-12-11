@@ -827,6 +827,50 @@ trials:
     want: 0     # red now: "environment error, not cached"; measured again next run
 ```
 
+### A recalled green has an age
+
+A clock is an input no file holds. An example that writes a fixed date while the
+database it sets up starts from *today* turns red as the calendar moves, with
+not one byte of the tree changed — and every digest the record checks still
+holds. Measured on a pilot before a deploy: money-path examples came back
+`recalled` and green from the region verb, with and without `-force`; the same
+examples run with `-no-cache` were red. Two settings bound how old a recalled
+green may be, and `-force` now reaches the example runner:
+
+```yaml
+case:
+  max_age: 24h          # a package whose last WHOLE run is older runs whole again
+  uncached:             # these packages are never recalled, every run runs them
+    - billing/**
+```
+
+- Each package that ran every example and finished green records **when**. A
+  package with no such record, or an older one than `max_age`, is asked of
+  neither the package record nor the example record: it runs whole, its reason
+  is `whole because its last whole run is 26h0m0s old, older than case.max_age
+  (24h0m0s)`, and its green is stored again with a new time.
+- `uncached` takes path patterns (the scope grammar) over package directories.
+  A package it names runs whole on every run and stores nothing.
+- The gate's own record of a step running `x3 case` ages with it: the run leaves
+  the gate a question, `x3 case -due <unix time>`, answered `not due` when it was
+  recorded. The earliest moment a package outlives `max_age` is that time; a
+  package `uncached` names makes it the run itself, so the step is never
+  recalled. Neither setting is part of the cache's salt: writing them forgets
+  nothing.
+- `x3 gate -force` (and a region verb's `-force`) sets `X3_FORCE` for its steps,
+  and `x3 case` reads its own record no more when it is set; `x3 case -force`
+  does the same alone. Before, the gate's force skipped the gate's record and
+  the case runner still answered from its own.
+
+Neither setting written, the run is the one before. Control experiment
+(`internal/cases/witness`): a tree warmed with no setting, the same tree run
+again with `max_age: 24h` is recalled (`cached`, nothing reruns — the warm run
+recorded its time); with `max_age: 1ns` nothing is cached or recalled and the
+reason names `case.max_age`; with `uncached: ["**"]` the reason names
+`case.uncached`. Broken limb: the age test changed to `100 × max_age`, the
+two-hour-old record on a one-hour limit came back recalled and the example
+turned red.
+
 ### What each example costs
 
 The report carries the ten slowest examples it measured:
@@ -885,4 +929,4 @@ is already green and nothing else. Measured on this engine's own tree, where 9 o
 12 packages carry `testdata`: 11.1 s one at a time, **3.0 s** beside each other,
 and the cache changes nothing it is allowed to change.
 
-<!-- x3-dist version=v0.395.0 capabilities=758e3aec73a7ea2ae01b20bc14ee5e87fbfbd3ee10401eab2c082bf1673e52dc template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
+<!-- x3-dist version=v0.396.0 capabilities=69440209e5b20c40981d98a98fd532d1548c5758a2442cb9d70757b5f06eba3c template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
