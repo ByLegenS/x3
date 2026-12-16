@@ -48,4 +48,4 @@ Two runs of one tree that measured in different places now **differ in their
 bytes**, and the field that differs names the reason. A run that declares
 `workdir` produces the same bytes from anywhere.
 
-<!-- x3-dist version=v0.396.0 capabilities=69440209e5b20c40981d98a98fd532d1548c5758a2442cb9d70757b5f06eba3c template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
+<!-- x3-dist version=v0.397.0 capabilities=cb6c12b759f1a18511c678530942ccff2fb7490b4f2fe26c1d811e3cb8fa244d template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->

@@ -2,7 +2,7 @@
 
 [The reference index](../REFERENCE.md) - [the pages](INDEX.md) - [what x3 is](../README.md)
 
-**Current version: `v0.396.0`**
+**Current version: `v0.397.0`**
 
 ## component path patterns
 
@@ -82,4 +82,4 @@
 | `syntax` | the `arch` section | comment syntax per extension; **replaces** the embedded entry, never merges with it |
 | `syntax: { ".go": ... }` | the `arch` section | how a comment is written **inside a Go string**, applied per literal |
 
-<!-- x3-dist version=v0.396.0 capabilities=69440209e5b20c40981d98a98fd532d1548c5758a2442cb9d70757b5f06eba3c template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
+<!-- x3-dist version=v0.397.0 capabilities=cb6c12b759f1a18511c678530942ccff2fb7490b4f2fe26c1d811e3cb8fa244d template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->

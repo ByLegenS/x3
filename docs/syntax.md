@@ -24,7 +24,7 @@ each check is exactly one of four kinds:
       "reason": "a backslash escape inside an attribute is not valid here" } ] } }
 ```
 
-`as` names a parser the engine carries — `yaml`, `json`, `toml`, `css` and `esm`.
+`as` names a parser the engine carries — `yaml`, `json`, `toml`, `css`, `js` and `esm`.
 The first is what the engine's own settings are written in; the others are there
 because a project it checks may hold them. The list stays this short because a
 format half-understood is worse than one not understood at all. A finding names
@@ -48,6 +48,31 @@ so the check measures the same thing on a machine with no JavaScript runtime
 installed — a `run: [node, --check]` check measures nothing where `node` is
 missing. Warnings are not findings: they judge style, and a module that only
 draws a warning still loads.
+
+**`js` reads each file as what it is**, so one glob covers a tree that holds
+both kinds. A file carrying `import`, `export` or a top-level `await` is a
+module and is held to strict mode; any other file is a classic script, where
+`with` and an octal `010` are legal. In both, a `return` outside every function
+is red: a browser refuses the whole file.
+
+```yaml
+- name: page-scripts
+  sources: ['ui/**/*.js']
+  as: js
+  exempt:
+    'ui/lib/**': third party, shipped as published
+```
+
+```
+BLOCK ui/page.js:9:2 (page-scripts): does_not_parse
+	Unexpected ")"
+x3 syntax: 1 check(s) - 2 file(s), 1 exempt - 1 block, 0 warn
+```
+
+`exempt` maps a file pattern to the **reason** it is not read; any kind of check
+takes it. No reason is a configuration error, the files are counted on the
+summary line, and a pattern that takes no file out is `dead_exclusion`, red.
+(Experiment `browser files control experiment`, tree `page-scripts`.)
 
 **`css` measures balance, not the whole language.** Every bracket closes the one
 it opened, every comment and every string ends. CSS's own rule is to repair, not
@@ -108,4 +133,4 @@ A denied word is often legitimate somewhere else in the same tree — another
 language's own keyword or type. Those lines are excluded rather than denied:
 [The word another language owns](syntax-ignore.md#the-word-another-language-owns).
 
-<!-- x3-dist version=v0.396.0 capabilities=69440209e5b20c40981d98a98fd532d1548c5758a2442cb9d70757b5f06eba3c template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
+<!-- x3-dist version=v0.397.0 capabilities=cb6c12b759f1a18511c678530942ccff2fb7490b4f2fe26c1d811e3cb8fa244d template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
