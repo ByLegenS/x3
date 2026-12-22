@@ -124,17 +124,26 @@ stderr:
 
 ```
 $ x3 case -workers 2 -timeout 3s -only aa,busy,wait   # wait slows down only beside busy
-x3 case: wait reached the 3s ceiling under load (1 other run(s) beside it) - measuring it again alone
+x3 case: wait reached the 3s ceiling under load (1 other run(s) beside it) - measuring the 1 example(s) it left again, alone
 x3 case: 3 example(s) in 3 package(s) - 3 passed, 0 finding(s)
 exit 0
 $ x3 case -workers 2 -timeout 3s -only aa,busy,hang   # hang sleeps five seconds every run
-x3 case: hang reached the 3s ceiling under load (1 other run(s) beside it) - measuring it again alone
+x3 case: hang reached the 3s ceiling under load (1 other run(s) beside it) - measuring the 1 example(s) it left again, alone
 hang/hang.go:7 (Nap): over_ceiling
 exit 1
 $ x3 case -workers 1 -timeout 3s -only hang           # nothing beside it: red at once, no second run
 hang/hang.go:7 (Nap): over_ceiling
 exit 1
 ```
+
+**The alone pass measures what the cut run left, not the package again.** An
+example that passed before the ceiling has passed; the pass takes only the ones
+with no verdict and the red ones. Measured on the pilot (2026-12-22): 305 of
+2 170 examples were red as `under_load` beside other gates, because the second
+run started from the first example and was cut at the same place, while the
+package finishes in 44 s on a quiet machine. A green that came from a cut run is
+this run's only: a killed test binary leaves no list of the files it opened, so
+nothing is recorded for it and the next run measures it again.
 
 **An alone pass that still had company is not a verdict.** With `gates: many` the
 alone lock stops only other x3 *case* runs from taking new slots; another working
@@ -150,7 +159,7 @@ keeps `over_ceiling` exactly as before, so a real hang is still remembered red:
 
 ```
 $ x3 case -workers 1 -timeout 3s -only hang           # another gate holds a slot all along
-x3 case: hang reached the 3s ceiling under load (1 other run(s) beside it) - measuring it again alone
+x3 case: hang reached the 3s ceiling under load (1 other run(s) beside it) - measuring the 1 example(s) it left again, alone
 hang/hang.go:7 (Nap): under_load
 	this run cannot measure: the package reached the 3s ceiling before this example was measured; not one example finished before the ceiling, so none can be named slow - raise case.timeout (or -timeout for one run) or make the package faster; even its alone pass shared the machine with 1 other run(s), so this verdict may be the machine's - run it again
 exit 1
@@ -273,4 +282,4 @@ cache that skips a package entirely is written down too.
 examples" are not the same sentence. `cached` names the packages this run did
 **not** measure, and `slowest` the examples it did — both are below.
 
-<!-- x3-dist version=v0.398.0 capabilities=2dcff52523f4f68ab6b5854192544c499782f9561976a69496bd3af5d8ef1f75 template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
+<!-- x3-dist version=v0.399.0 capabilities=e836e0c07825407d615fd10d47f22850534ea27afbfd6fac9c147e47e5c130ca template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->

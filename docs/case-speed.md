@@ -330,9 +330,9 @@ a comment changes       -> one example runs as a witness, three recalled
 
 A package that cannot be narrowed (cgo, linkname, assembly, dot import, a file
 that does not scan) or an example that reaches a body naming `"go"` or
-`.Executable` (it may run the package outside its test binary) runs whole. When
-the project declares a test database template, its name - the digest of the
-migrations - joins every key: a schema change runs every package again.
+`.Executable` (it may run the package outside its test binary) runs whole. The
+test database is not part of the key: each example is weighed by the objects it
+queried (see "An example remembers what it asked").
 Experiment `case example-level reach control experiment`: the six trees under
 `internal/cases/testdata/inner` differ in one line each; the cache-backed arms
 beside `Check` assert each row, and with the witness switched off the type-error
@@ -559,7 +559,7 @@ only Lift ran a body in site during its example                 -> 4 recalled, 1
 site.Lift's signature changes                                   -> Lift runs red, 4 recalled
 site.Label (read while web loads) changes                       -> Banner runs red, 4 recalled
 site.Code gains Tag(), the importer asserts its own tagger      -> all 5 run, Tagged red
-site's unexported embedded note.txt changes, no body read it    -> 4 recalled, 1 witness
+site's unexported embedded note.txt changes, no body read it    -> 5 recalled, nothing compiled
 ```
 
 The symbol-level arms (`internal/cases/testdata/ran/shape`, App-shaped, so the
@@ -754,7 +754,8 @@ x3 case: 3 example(s) in 3 package(s) - 3 passed, 3 package(s) unchanged since t
 Measured on a pilot before this: the record held 30 of 119 packages, because
 each run under a different whole-configuration salt kept only what it had just
 run. A change to a file a package reaches still runs that package (and every
-package importing it); a change to the `case` section itself still runs them all
+package importing it); a change to `case.tags` still runs them all, a
+change to `case.timeout` runs none
 (experiment `case package memory settings section control experiment`).
 
 The per-file caches follow the same rule: `comments`, `secrets`, `lang`
@@ -827,7 +828,72 @@ trials:
     want: 0     # red now: "environment error, not cached"; measured again next run
 ```
 
+### An example remembers what it asked
+
+Source is not an example's only input: it may query a database and it may read
+the calendar. Both used to be guessed for everybody. The digest of the migration
+files joined every key, so renaming a migration ran 12 948 examples again, most
+of which never open a connection; the calendar joined no key, so an example with
+a fixed date stayed green on a day it was red. Now the record holds what each
+example **asked** and the answer it got, and the question is asked again today:
+
+```
+the migration file is renamed, same content      -> nothing runs
+notes gains a column no example names, a new table -> nothing runs
+orders.name changes in row 1                      -> the example that reads it runs and is red
+-timeout 9m instead of 1m                         -> nothing runs
+the calendar day turns                            -> only the example that reads time.Now runs
+the embedded note.txt changes                     -> only the example that reads it runs
+RERUN store: 1 example(s) rerun, 2 recalled - 1 queried database objects that changed
+```
+
+- **The database.** With `testdb.template` declared and the examples on a fresh
+  copy (`case.database: isolated`, or inside `x3 testdb run`), the DSNs of a
+  package that links the network point at a listener of the run. It passes every
+  byte on and reads the SQL text, example by example. The template is read once
+  per schema, object by object: a table with its keys, indexes, triggers and seed
+  rows, each column by itself, views and functions with what they name. An
+  example answers for the tables it named and, in them, for the columns it named
+  (all of them for the tables of a statement with `*`, `to_jsonb`, an `INSERT` without a column list). SQL that
+  reads the catalog answers for the whole schema.
+- **A value the set-up draws at random** (a key, a token) differs each time the
+  template is built and would run its readers after every migration. Name the
+  column once; a name the template does not have is refused:
+
+  ```yaml
+  testdb:
+    template:
+      volatile: [connections.connection_key]
+  ```
+- **What cannot be seen is said, not guessed.** A DSN that demands TLS or a unix
+  socket hides its SQL: every example of that run answers for the whole schema. A
+  template that cannot be read recalls no example that queried it, and the run
+  prints why. Without a copy the template's name stays in every key, as before.
+- **The calendar.** An example whose executed bodies read `time.Now`, or whose SQL
+  reads `now()` or a column that defaults to it, holds for one calendar day
+  (local and UTC). A clock that only measures a duration (`began := time.Now()`
+  used by `time.Since(began)`), one that sets a deadline and
+  `time.Now().UnixNano()` (a unique name), do not count. The
+  gate's own record of the step ends at the same midnight. JavaScript and Dart
+  modules are read by text (`Date.now`, `new Date()`, `DateTime.now`). The clock
+  of a dependency outside the module is not seen.
+- **The rest of the head** is what can change any green: the Go toolchain, the
+  tags, `go.mod`/`go.sum` for a package that links a dependency (its `go` line
+  otherwise), the imports the package takes from `case.imports`, how the copy is
+  set up. A change names its part: `the run's module lock changed`.
+- **A narrow run no longer ages what it did not ask.** A record is dropped after
+  twenty runs that asked its key and found another answer, or once its package is
+  gone from the tree; twenty runs of one package used to drop every other one.
+  The gate's step records follow the same rule.
+
+Control experiments: `case asked objects control experiment` (a real Postgres,
+five trees over one cache) and the `asks` arms beside `internal/cases/recall`. In
+the first calendar arm the day has not turned and the changed answer is still
+recalled: that is the lie the second arm turns red.
+
 ### A recalled green has an age
+
+This is the older, blunter bound, for an input no example can be seen to read.
 
 A clock is an input no file holds. An example that writes a fixed date while the
 database it sets up starts from *today* turns red as the calendar moves, with
@@ -929,4 +995,4 @@ is already green and nothing else. Measured on this engine's own tree, where 9 o
 12 packages carry `testdata`: 11.1 s one at a time, **3.0 s** beside each other,
 and the cache changes nothing it is allowed to change.
 
-<!-- x3-dist version=v0.398.0 capabilities=2dcff52523f4f68ab6b5854192544c499782f9561976a69496bd3af5d8ef1f75 template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
+<!-- x3-dist version=v0.399.0 capabilities=e836e0c07825407d615fd10d47f22850534ea27afbfd6fac9c147e47e5c130ca template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
