@@ -44,4 +44,4 @@ its own on stderr, and if it takes the last subject away the rule is red with
 `empty_scope` naming what emptied it — an elimination nobody can see is the
 quietest way to turn a gate off.
 
-<!-- x3-dist version=v0.397.0 capabilities=cb6c12b759f1a18511c678530942ccff2fb7490b4f2fe26c1d811e3cb8fa244d template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
+<!-- x3-dist version=v0.398.0 capabilities=2dcff52523f4f68ab6b5854192544c499782f9561976a69496bd3af5d8ef1f75 template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->

@@ -89,6 +89,7 @@ A baseline writes `set` or `count`, never both.
 | `lines` | the file | how many lines it has |
 | `matches` | the file | how many times `match` occurs, counting **every line** |
 | `files` | the directory | how many files it holds |
+| `bytes` | the file | how big it is in bytes |
 
 `min` is where the gate starts looking — without it the baseline would list every
 file in the repository. `max` is a **cap that takes no debt**: a key above it is
@@ -240,6 +241,14 @@ limit that can be downgraded to a warning is not a limit). **A cap is always
 `block`**, and `-update` cannot reach it — but it must not therefore call the
 run green, so an update reports a violated cap like any other run.
 
+**A line cap does not see a long line.** A handover note kept to 150 lines can still
+grow to hundreds of kilobytes when every line is a paragraph. `of: bytes` counts
+the file's size, and the finding names the unit: `"docs/note.md" is 41000 bytes,
+above the cap of 40960 bytes; a cap takes no debt`. To hold both, write two caps
+on the same file under two names — one `of: lines`, one `of: bytes` — so each
+goes red on its own.
+
+
 ### A cap that follows what the file is generated from
 
 **What it catches:** a generated page that outgrew its source. A published page
@@ -298,4 +307,4 @@ written as `count` and not as `cap` — a cap has no memory. A source that canno
 be found counts zero, so the whole page reads as allowance and the run is red:
 a page whose region was deleted is not a page that may stay.
 
-<!-- x3-dist version=v0.397.0 capabilities=cb6c12b759f1a18511c678530942ccff2fb7490b4f2fe26c1d811e3cb8fa244d template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
+<!-- x3-dist version=v0.398.0 capabilities=2dcff52523f4f68ab6b5854192544c499782f9561976a69496bd3af5d8ef1f75 template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
