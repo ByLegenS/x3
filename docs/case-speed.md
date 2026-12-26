@@ -469,6 +469,31 @@ running keeps its own marks plus every mark seen after it, written by a
 generated `TestMain` at the end of the binary (only when the package declares
 none): it over-counts, never under-counts.
 
+**Work done once in a process is written to every example that sees it.** Code
+behind `once.Do(load)` runs in the first example of the process; the others read
+a ready value, so a record of executed bodies named `load`, and the files it
+embeds, for that one example only. A changed embedded page then ran 8 of 1 431
+examples and gave back 1 423 old greens. Now the marks set while such work runs
+are kept under its name, and every example that passes by it counts as having
+executed them. Three forms are known: `x.Do(f)` on a `sync.Once`,
+`sync.OnceFunc`/`OnceValue`/`OnceValues`, and a package variable one body both
+reads and fills (`if v == nil { v = load() }`, `cache.Load` then `cache.Store`),
+in a fixture file too:
+
+```
+page.txt changes, embedded and read behind gate.Do     -> both Page examples run and are red
+heading() changes, behind sync.OnceValue               -> both Title examples run and are red
+measured() changes, behind a map the body fills        -> both Size examples run and are red
+dash() changes, reached through the fixture's Once     -> both Echo examples run and are red
+in each of the four trees                              -> the other 8 examples are recalled
+```
+
+Limits: a variable one example sets and another only reads is still not seen
+(examples count as independent), nor is a database question asked once. An
+embedded file is weighed per embedding variable: a directory in one `embed.FS`
+is one weight. Experiment: `testdata/ran/once`; without the rule each tree shows
+one red where two are due.
+
 No record is kept (the example falls back to the static rule) when an example
 leaves a goroutine running and the package has its own `TestMain`, executes a body that may start a subprocess, a marked
 directory's bits never reach the test, a file cannot be marked, or the run
@@ -995,4 +1020,4 @@ is already green and nothing else. Measured on this engine's own tree, where 9 o
 12 packages carry `testdata`: 11.1 s one at a time, **3.0 s** beside each other,
 and the cache changes nothing it is allowed to change.
 
-<!-- x3-dist version=v0.399.0 capabilities=e836e0c07825407d615fd10d47f22850534ea27afbfd6fac9c147e47e5c130ca template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
+<!-- x3-dist version=v0.400.0 capabilities=ec717d094063fc3a0dacf4abe39dacbcbcda3d619c2a0a6a56a82e10cca4688c template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->

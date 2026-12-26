@@ -67,8 +67,13 @@ It passes while proving nothing. So a run that could not measure exits **`2`**:
 
 ```
 ERROR ledger-rows (sql): environment variable APP_DSN is empty
-x3 guard: 1 guard(s) - 0 pass, 0 warn, 1 block, 1 of them unmeasured - command not started
+x3 guard: 1 guard(s) - 0 pass, 0 warn, 1 block, 1 of them unmeasured: this run cannot measure them - command not started
 ```
+
+A command its own time ceiling ended (`timeoutMs`) is unmeasured too. Windows
+gives a killed process exit code `1`, so a check that needed more than its
+ceiling on a loaded machine read as `want exit code 0, got 1`, and the gate
+remembered that red. The gate never stores an unmeasured red.
 
 Two reds are deliberately **outside** that count: one under `policy: warn` — a
 project may say a guard is allowed to be absent, and such a run still launches —
@@ -385,4 +390,4 @@ nothing — a run that wraps no command was never in question — so it is refus
 *"live.unwrapped is written but live.command is not"*. That keeps the reason from
 outliving the expectation. A blank reason is refused like a blank `unweighed`.
 
-<!-- x3-dist version=v0.399.0 capabilities=e836e0c07825407d615fd10d47f22850534ea27afbfd6fac9c147e47e5c130ca template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
+<!-- x3-dist version=v0.400.0 capabilities=ec717d094063fc3a0dacf4abe39dacbcbcda3d619c2a0a6a56a82e10cca4688c template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->

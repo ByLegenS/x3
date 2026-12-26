@@ -20,14 +20,14 @@ The lookup tables — field names, error codes, exit codes — sit beside the gu
 one reference page per family, listed in [REFERENCE.md](REFERENCE.md) and written
 in the same run; every page links to the table it uses.
 
-**Current version: `v0.399.0`**
+**Current version: `v0.400.0`**
 
 ## Download
 
 | File | Platform | Size | SHA256 |
 |---|---|---|---|
-| `x3-windows-amd64.exe` | windows/amd64 | 28.2 MB | `e0666498c162e195d21a9c156f1177fa60cc1a451527623c2f532a064185ebdd` |
-| `x3-linux-amd64` | linux/amd64 | 27.6 MB | `20515e947ded0d5627f21626c9441fb288a574a2ffd4c5b8f783231d38f19d91` |
+| `x3-windows-amd64.exe` | windows/amd64 | 28.2 MB | `c7dd0e394fb4afa9f8c2bc62f350b40fbc9590e7a9c1e2a6e8c3b3c920d987c1` |
+| `x3-linux-amd64` | linux/amd64 | 27.6 MB | `d95802d8f12cd27ad7a4e31676cdcbd26470dc1b750a4538027d47b386aab487` |
 
 Both binaries are static (`CGO_ENABLED=0`) and carry no runtime dependency.
 
@@ -318,4 +318,4 @@ checks the environment a run is about to happen in, not your code. A green
 
 ---
 
-<!-- x3-dist version=v0.399.0 capabilities=e836e0c07825407d615fd10d47f22850534ea27afbfd6fac9c147e47e5c130ca template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
+<!-- x3-dist version=v0.400.0 capabilities=ec717d094063fc3a0dacf4abe39dacbcbcda3d619c2a0a6a56a82e10cca4688c template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->

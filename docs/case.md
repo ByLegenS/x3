@@ -334,4 +334,4 @@ where it is.
 A package that declares no function at all still makes a claim, and where that
 claim is written is on the next page.
 
-<!-- x3-dist version=v0.399.0 capabilities=e836e0c07825407d615fd10d47f22850534ea27afbfd6fac9c147e47e5c130ca template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
+<!-- x3-dist version=v0.400.0 capabilities=ec717d094063fc3a0dacf4abe39dacbcbcda3d619c2a0a6a56a82e10cca4688c template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->

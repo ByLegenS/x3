@@ -105,6 +105,14 @@ engine red while their pages sat a few commits later in the same range — and a
 the judgment reads is recorded as the step's input, so a new commit runs the
 step again and an intermediate run does not.
 
+A snapshot path the range does not reach answers with **the commit that last
+touched it**: its body and its files count as answers, its other files are not
+asked about. On `main` the range is one commit wide, so a merge followed by a
+plain commit left the merge's files in the snapshot and its exemption outside
+the range: the gate was red, kept that red from the cache, and the same command
+by hand was green, because the red run itself had renewed the snapshot. Without
+an exemption or a page in that commit the red stays.
+
 The gate plants these cases as real repositories: a tree may carry
 `history: {<limb>: [{message, files}]}`, the base is committed to `main`, each
 seed becomes one commit on `work`, and the limb's own files are written last,
@@ -128,4 +136,4 @@ Measured here — with a shared marker the `docs gate` step's own control
 experiment, a rule that must exit `1`, exited `0`: the exemption had excused the
 experiment.
 
-<!-- x3-dist version=v0.399.0 capabilities=e836e0c07825407d615fd10d47f22850534ea27afbfd6fac9c147e47e5c130ca template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
+<!-- x3-dist version=v0.400.0 capabilities=ec717d094063fc3a0dacf4abe39dacbcbcda3d619c2a0a6a56a82e10cca4688c template=43e4718d5f123011abedb1d713cc25a94efd0cee223243fab09b278510dd84c7 -->
